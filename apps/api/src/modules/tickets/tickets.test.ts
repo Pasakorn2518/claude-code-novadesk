@@ -16,16 +16,16 @@ describe('Tickets API', () => {
   })
 
   describe('GET /api/tickets', () => {
-    it('คืนเฉพาะ Ticket ที่ยังไม่ปิด เรียงจากเลขใหม่ไปเก่า', async () => {
+    it('คืนเฉพาะ Ticket ที่ยังไม่ปิด เรียงตาม SLA ที่เหลือน้อยไปมาก หยุดนับอยู่ท้าย', async () => {
       const res = await app.request('/api/tickets')
 
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.items.map((t: { code: string }) => t.code)).toEqual([
-        'ND-2044',
-        'ND-2042',
-        'ND-2040',
         'ND-2038',
+        'ND-2040',
+        'ND-2042',
+        'ND-2044',
         'ND-2027'
       ])
       expect(body.total).toBe(5)
@@ -85,6 +85,7 @@ describe('createTicket', () => {
         contractId: 'ma-2569-014',
         title: 'เครื่องพิมพ์ห้องจ่ายยาไม่พิมพ์',
         priority: 3,
+        channel: 'phone',
         requiresOnsite: false
       },
       TEST_NOW
@@ -92,6 +93,7 @@ describe('createTicket', () => {
 
     expect(ticket.code).toBe('ND-2045')
     expect(ticket.status).toBe('new')
+    expect(ticket.channel).toBe('phone')
     expect(ticket.reportedAt).toBe(TEST_NOW.toISOString())
     expect(ticket.contract.tier).toBe('premium')
   })

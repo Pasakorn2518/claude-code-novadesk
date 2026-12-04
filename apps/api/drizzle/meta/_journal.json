@@ -15,6 +15,13 @@
       "when": 1796224927417,
       "tag": "0001_ticket_events_holidays",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796358273104,
+      "tag": "0002_faulty_lenny_balinger",
+      "breakpoints": true
     }
   ]
 }
