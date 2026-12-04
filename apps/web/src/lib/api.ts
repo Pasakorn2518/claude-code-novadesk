@@ -4,6 +4,17 @@ export type ContractTier = 'premium' | 'standard' | 'basic'
 export type TicketStatus =
   'new' | 'acknowledged' | 'in_progress' | 'en_route' | 'waiting_customer' | 'resolved'
 export type SlaState = 'ok' | 'risk' | 'breach' | 'paused'
+export type TicketChannel = 'phone' | 'email' | 'line' | 'portal'
+
+export type Customer = { id: string; name: string }
+export type Contract = {
+  id: string
+  number: string
+  customerId: string
+  tier: ContractTier
+  startDate: string
+  endDate: string
+}
 
 export type TicketListItem = {
   id: number
@@ -21,11 +32,39 @@ export type TicketListItem = {
 
 type ApiError = { error: { code: string; message: string } }
 
+// เครือข่ายล้มเหลว (เช่น API ไม่ทำงาน) ให้ข้อความไทย ส่วน AbortError ปล่อยผ่านเพราะผู้เรียกตรวจเอง
+const request = async (path: string, init: RequestInit): Promise<Response> => {
+  try {
+    return await fetch(path, init)
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    throw new Error('เชื่อมต่อ API ไม่ได้ ตรวจอินเทอร์เน็ตหรือสถานะระบบ แล้วลองใหม่อีกครั้ง', { cause: error })
+  }
+}
+
 export const getJson = async <T>(path: string, signal?: AbortSignal): Promise<T> => {
-  const res = await fetch(path, { signal })
+  const res = await request(path, { signal })
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as ApiError | null
     throw new Error(body?.error.message ?? `เรียก ${path} ไม่สำเร็จ (${res.status})`)
+  }
+  return (await res.json()) as T
+}
+
+export const postJson = async <T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal
+): Promise<T> => {
+  const res = await request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal
+  })
+  if (!res.ok) {
+    const error = (await res.json().catch(() => null)) as ApiError | null
+    throw new Error(error?.error.message ?? `บันทึกไม่สำเร็จ (${res.status}) ลองใหม่อีกครั้ง`)
   }
   return (await res.json()) as T
 }

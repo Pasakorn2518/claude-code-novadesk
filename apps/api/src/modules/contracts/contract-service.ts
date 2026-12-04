@@ -23,3 +23,9 @@ export const getContract = async (db: Db, id: string) => {
 /** สัญญายังใช้งานอยู่ ณ วันที่ที่ระบุ (YYYY-MM-DD ตามเวลาประเทศไทย) */
 export const isContractActive = (contract: { startDate: string; endDate: string }, date: string) =>
   contract.startDate <= date && date <= contract.endDate
+
+const THAI_OFFSET_MS = 7 * 60 * 60 * 1000
+
+/** วันที่ตามเวลาประเทศไทย (UTC+7) เป็น YYYY-MM-DD เช่น 2026-12-31T17:00Z → 2027-01-01 */
+export const thaiDateOf = (instant: Date) =>
+  new Date(instant.getTime() + THAI_OFFSET_MS).toISOString().slice(0, 10)
