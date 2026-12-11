@@ -1,0 +1,15 @@
+# DBHub สำหรับ NovaDesk: ฐานข้อมูลพัฒนาเท่านั้น อ่านอย่างเดียว
+[[sources]]
+id = "novadesk"
+dsn = "sqlite:///./apps/api/data/novadesk.db"
+
+[[tools]]
+name = "execute_sql"
+source = "novadesk"
+readonly = true
+max_rows = 200
+
+# เมื่อมีบล็อก [[tools]] แล้ว DBHub เปิดเฉพาะ Tool ที่ระบุ จึงต้องเปิด search_objects ด้วย
+[[tools]]
+name = "search_objects"
+source = "novadesk"

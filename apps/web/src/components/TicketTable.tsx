@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { TicketListItem } from '../lib/api'
 import { EngineerCell } from './EngineerCell'
 import { SlaFuse } from './SlaFuse'
@@ -33,7 +34,11 @@ export const TicketTable = ({ items }: { items: TicketListItem[] }) => (
               key={ticket.id}
               className={`border-b border-line last:border-b-0 hover:bg-row-hover ${edge ? ROW_EDGE[ticket.sla.state as 'risk' | 'breach'] : ''}`}
             >
-              <td className="px-3 py-3 text-sm whitespace-nowrap text-ink-2">{ticket.code}</td>
+              <td className="px-3 py-3 text-sm whitespace-nowrap">
+                <Link to={`/tickets/${ticket.code}`} className="text-brand hover:underline">
+                  {ticket.code}
+                </Link>
+              </td>
               <td className="px-3 py-3">
                 <span className="block font-medium">{ticket.title}</span>
                 <span className="text-sm text-ink-2">{ticket.customer.name}</span>

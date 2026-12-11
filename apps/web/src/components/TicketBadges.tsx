@@ -16,7 +16,9 @@ export const TierBadge = ({ tier, label }: { tier: ContractTier; label: string }
 }
 
 // Priority: ขีด 4 ระดับพร้อมขีดว่าง
-export const PriorityBars = ({ level }: { level: 1 | 2 | 3 | 4 }) => (
+const PRIORITY_WORD = { 1: 'วิกฤต', 2: 'สูง', 3: 'ปานกลาง', 4: 'คำขอบริการ' } as const
+
+export const PriorityBars = ({ level, showWord }: { level: 1 | 2 | 3 | 4; showWord?: boolean }) => (
   <span className="priority" data-level={level}>
     <i aria-hidden="true">
       <b />
@@ -25,6 +27,7 @@ export const PriorityBars = ({ level }: { level: 1 | 2 | 3 | 4 }) => (
       <b />
     </i>
     P{level}
+    {showWord && ` ${PRIORITY_WORD[level]}`}
   </span>
 )
 

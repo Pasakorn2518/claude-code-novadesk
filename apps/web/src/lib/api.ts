@@ -68,3 +68,57 @@ export const postJson = async <T>(
   }
   return (await res.json()) as T
 }
+
+export type TicketEvent = {
+  id: number
+  kind: 'system' | 'customer_message' | 'agent_reply' | 'internal_note'
+  author: string
+  body: string
+  createdAt: string
+}
+
+export type TicketDetail = {
+  id: number
+  code: string
+  title: string
+  priority: 1 | 2 | 3 | 4
+  status: TicketStatus
+  channel: TicketChannel | null
+  requiresOnsite: boolean
+  reportedAt: string
+  acknowledgedAt: string | null
+  onsiteAt: string | null
+  customer: { id: string; name: string; contactName: string }
+  contract: Contract
+  site: { id: string; name: string } | null
+  engineer: { id: string; name: string; initials: string } | null
+  sla: {
+    stage: 'ack' | 'onsite' | 'resolve' | null
+    stageName: string
+    state: SlaState
+    remainingMinutes: number
+    usedPercent: number
+    label: string
+    target: string
+  }
+  events: TicketEvent[]
+}
+
+export type EngineerSuggestion = {
+  engineerId: string
+  name: string
+  initials: string
+  team: 'network' | 'server' | 'onsite'
+  status: 'available' | 'busy' | 'en_route' | 'onsite'
+  etaMinutes: number
+  distanceKm: number
+  origin: 'engineer' | 'site'
+  sameCustomer: boolean
+  fitsSla: boolean
+  lateByMinutes: number
+}
+
+export type EngineerSuggestions = {
+  ticket: { code: string; onsiteRemainingMinutes: number | null }
+  items: EngineerSuggestion[]
+}
