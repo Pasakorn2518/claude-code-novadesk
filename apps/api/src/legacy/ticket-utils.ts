@@ -6,7 +6,7 @@
 // - ตรวจข้อมูลแบบเดิม และ Export CSV (ยังมีคนใช้จากสคริปต์ภายนอก)
 // ห้ามเพิ่มโค้ดใหม่ในไฟล์นี้ โมดูลใหม่ให้ทำตามรูปแบบใน src/modules/
 
-import { calcSla } from './sla'
+import { calcSla, type HolidaySet } from '../modules/sla/sla-engine'
 
 export const THAI_MONTHS = [
   'ม.ค.',
@@ -77,9 +77,10 @@ export function formatThaiTime(value: any) {
 }
 
 // ประกอบแถวของรายการ Ticket ให้หน้าเว็บ (row มาจาก Query แบบ Join)
-export function toTicketRow(row: any, now?: any) {
+export function toTicketRow(row: any, now: Date, holidays: HolidaySet) {
   const t = row.ticket
-  const sla: any = calcSla(t, row.contract.tier, now)
+  // SLA คำนวณด้วย SLA Engine ใหม่ (modules/sla) แทน legacy/sla.ts เดิมที่ไม่รู้เวลาทำการ
+  const sla: any = calcSla({ ...t, tier: row.contract.tier }, holidays, now)
   let engineer: any = null
   if (row.engineer && row.engineer.id) {
     engineer = { id: row.engineer.id, name: row.engineer.name, initials: row.engineer.initials }

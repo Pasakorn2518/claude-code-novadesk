@@ -3,8 +3,9 @@ import type { Db } from '../../db/client'
 import { contracts, customers, engineers, sites, ticketEvents, tickets } from '../../db/schema'
 import { notFound, unprocessable } from '../../lib/errors'
 import { isContractActive, thaiDateOf } from '../contracts/contract-service'
-import { calcSla } from '../../legacy/sla'
 import { formatThaiDate, toTicketRow } from '../../legacy/ticket-utils'
+import { calcSla } from '../sla/sla-engine'
+import { loadHolidays } from '../sla/sla-holidays'
 import { nextTicketCode } from './ticket-code'
 import { sortTickets } from './ticket-sort'
 import type { CreateTicketInput, ListTicketsQuery } from './ticket-schema'
@@ -30,6 +31,7 @@ export const listTickets = async (
   now: Date,
   query: ListTicketsQuery = { q: undefined }
 ) => {
+  const holidays = await loadHolidays(db)
   const rows = await ticketRows(db).where(
     and(
       query.status ? eq(tickets.status, query.status) : ne(tickets.status, 'resolved'),
@@ -45,7 +47,7 @@ export const listTickets = async (
         : undefined
     )
   )
-  return sortTickets(rows.map((row) => toTicketRow(row, now)))
+  return sortTickets(rows.map((row) => toTicketRow(row, now, holidays)))
 }
 
 const REJECT_HINT = 'เลือกสัญญาที่ยังใช้งานอยู่ หรือแจ้งผู้ดูแลลูกค้า'
@@ -187,7 +189,7 @@ export const getTicketByCode = async (db: Db, code: string, now: Date) => {
     contract: row.contract,
     site: site ?? null,
     engineer: row.engineer,
-    sla: calcSla(row.ticket, row.contract.tier, now),
+    sla: calcSla({ ...row.ticket, tier: row.contract.tier }, await loadHolidays(db), now),
     events
   }
 }

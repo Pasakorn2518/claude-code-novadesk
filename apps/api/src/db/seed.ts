@@ -1,5 +1,6 @@
 import type { Db } from './client'
 import {
+  alertRules,
   contracts,
   customers,
   engineers,
@@ -340,12 +341,45 @@ export const buildHolidays = (years: number[]) => {
     .map(([date, name]) => ({ date, name }))
 }
 
+// กฎการแจ้งเตือนตาม Mockup 03-sla-dashboard
+export const ALERT_RULES = [
+  {
+    id: 'rule-quarter-left',
+    title: 'เหลือเวลา 25% ของ SLA ขั้นใดก็ได้',
+    description: 'แจ้งช่างผู้รับผิดชอบทาง LINE',
+    enabled: true,
+    position: 1
+  },
+  {
+    id: 'rule-travel-too-long',
+    title: 'เวลาเดินทางของช่างเกินเวลาที่เหลือก่อนถึงหน้างาน',
+    description: 'แจ้งหัวหน้าทีมให้ส่งช่างคนอื่น',
+    enabled: true,
+    position: 2
+  },
+  {
+    id: 'rule-breach',
+    title: 'เกิน SLA',
+    description: 'แจ้งหัวหน้าทีมและผู้ดูแลลูกค้า (Account)',
+    enabled: true,
+    position: 3
+  },
+  {
+    id: 'rule-p1-premium-no-engineer',
+    title: 'P1 ของสัญญา Premium ยังไม่มีช่างเกิน 10 นาที',
+    description: 'แจ้งทุกคนในทีม',
+    enabled: false,
+    position: 4
+  }
+] satisfies (typeof alertRules.$inferInsert)[]
+
 export const seedReference = async (db: Db) => {
   await db.insert(customers).values(CUSTOMERS)
   await db.insert(contracts).values(CONTRACTS)
   await db.insert(sites).values(SITES)
   await db.insert(engineers).values(ENGINEERS)
   await db.insert(holidays).values(buildHolidays([2026, 2027]))
+  await db.insert(alertRules).values(ALERT_RULES)
 }
 
 type SeedTicket = Omit<NewTicket, 'reportedAt' | 'acknowledgedAt' | 'onsiteAt' | 'resolvedAt'> & {

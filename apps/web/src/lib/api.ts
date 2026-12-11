@@ -68,3 +68,37 @@ export const postJson = async <T>(
   }
   return (await res.json()) as T
 }
+
+export const patchJson = async <T>(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal
+): Promise<T> => {
+  const res = await request(path, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal
+  })
+  if (!res.ok) {
+    const error = (await res.json().catch(() => null)) as ApiError | null
+    throw new Error(error?.error.message ?? `บันทึกไม่สำเร็จ (${res.status}) ลองใหม่อีกครั้ง`)
+  }
+  return (await res.json()) as T
+}
+
+export type SlaSummary = {
+  compliance: { percent: number | null; targetPercent: number; resolved: number; met: number }
+  breachNow: { count: number; longestOverdue: { code: string; text: string } | null }
+  breachWithinHour: { count: number; withoutEngineer: number }
+  paused: { count: number }
+}
+
+export type CustomerBreach = { customerId: string; name: string; count: number }
+
+export type AlertRule = {
+  id: string
+  title: string
+  description: string
+  enabled: boolean
+}

@@ -155,7 +155,7 @@ describe('GET /api/tickets ค้นหาและกรอง (AC-4)', () => {
         'ND-2044',
         'ND-2027'
       ])
-      expect(remaining.slice(0, 4)).toEqual([-10, 6, 25, 2880])
+      expect(remaining.slice(0, 4)).toEqual([-10, 6, 25, 1080])
       expect(remaining[4]).toBeLessThan(0)
     })
 
