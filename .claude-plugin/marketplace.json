@@ -1,0 +1,12 @@
+{
+  "name": "novadesk-tools",
+  "description": "Marketplace ของทีม NovaDesk",
+  "owner": { "name": "Systems S Dev Team" },
+  "plugins": [
+    {
+      "name": "novadesk-team",
+      "source": "./plugins/novadesk-team",
+      "description": "มาตรฐาน Endpoint, Handoff และ Subagents รีวิวและเขียนเทสต์"
+    }
+  ]
+}
