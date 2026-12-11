@@ -4,6 +4,7 @@ import type { Db } from './db/client'
 import { AppError } from './lib/errors'
 import { contractRoutes } from './modules/contracts/contract-routes'
 import { customerRoutes } from './modules/customers/customer-routes'
+import { dispatchRoutes, ticketDispatchRoutes } from './modules/dispatches/dispatch-routes'
 import { engineerRoutes } from './modules/engineers/engineer-routes'
 import { ticketRoutes } from './modules/tickets/ticket-routes'
 
@@ -20,6 +21,8 @@ export const createApp = ({ db, now = () => new Date() }: AppDeps) => {
   app.route('/api/customers', customerRoutes(db))
   app.route('/api/contracts', contractRoutes(db))
   app.route('/api/tickets', ticketRoutes(db, now))
+  app.route('/api/tickets', ticketDispatchRoutes(db, now))
+  app.route('/api/dispatches', dispatchRoutes(db, now))
   app.route('/api/engineers', engineerRoutes(db))
 
   app.notFound((c) =>

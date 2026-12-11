@@ -34,5 +34,8 @@ export const validationError = (error: ZodError) => {
 /** 422: ข้อมูลรูปแบบถูกต้อง แต่ขัดกับข้อมูลในระบบ เช่น สัญญาหมดอายุ */
 export const unprocessable = (code: string, message: string) => new AppError(422, code, message)
 
+/** 409: สถานะปัจจุบันขัดกับการกระทำ เช่น ส่งช่างซ้ำ หรือเปลี่ยนสถานะข้ามขั้น */
+export const conflict = (code: string, message: string) => new AppError(409, code, message)
+
 export const invalidJson = () =>
   new AppError(400, 'INVALID_JSON', 'อ่านข้อมูลไม่ได้ ตรวจว่าส่ง JSON ที่ถูกต้อง')
