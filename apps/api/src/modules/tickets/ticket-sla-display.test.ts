@@ -3,7 +3,7 @@ import { createApp } from '../../app'
 import { seedReference, seedTickets } from '../../db/seed'
 import { createTestDb, TEST_NOW } from '../../db/test-utils'
 
-// SLA ที่แสดงบนคิวงาน (AC-6) ตรวจผ่าน API ตามพฤติกรรมของ legacy/sla.ts ที่ AC-6 ให้ใช้ไปก่อน
+// SLA ที่แสดงบนคิวงาน (AC-6) ตรวจผ่าน API ด้วย SLA Engine (modules/sla) ที่นับเวลาทำการของ Standard และ Basic
 // หมายเหตุ: Standard และ Basic ยังนับตามนาฬิกาปกติ (ดู "ข้อจำกัดที่ต้องรู้" ในแผน)
 
 const CONTRACT = {
@@ -114,14 +114,19 @@ const cases: Case[] = [
     expected: { state: 'breach', stage: 'ack', remainingMinutes: -10 }
   },
   {
-    name: 'P4 Premium ไม่มีขั้นถึงหน้างาน เหลือ 3 วันตั้งแต่ตอบรับแล้ว',
+    name: 'P4 Premium ไม่มีขั้นถึงหน้างาน แก้ไขเสร็จภายใน 3 วันทำการ',
     tier: 'premium',
     priority: 4,
     requiresOnsite: true,
     status: 'acknowledged',
     ackAfter: 5,
     reportedAgo: 1440,
-    expected: { state: 'ok', stage: 'resolve', remainingMinutes: 2880, label: 'แก้ไขเสร็จ เหลือ 2 วัน' }
+    expected: {
+      state: 'ok',
+      stage: 'resolve',
+      remainingMinutes: 1080,
+      label: 'แก้ไขเสร็จ เหลือ 2 วันทำการ'
+    }
   },
   {
     name: 'P4 Basic แก้ไขเสร็จภายใน 3 วัน',
@@ -130,10 +135,10 @@ const cases: Case[] = [
     status: 'acknowledged',
     ackAfter: 5,
     reportedAgo: 1440,
-    expected: { state: 'ok', stage: 'resolve', remainingMinutes: 2880 }
+    expected: { state: 'ok', stage: 'resolve', remainingMinutes: 1080 }
   },
   {
-    name: 'P4 Standard เกิน 3 วัน breach',
+    name: 'P4 Standard เกิน 3 วันทำการ breach',
     tier: 'standard',
     priority: 4,
     status: 'acknowledged',

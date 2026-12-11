@@ -1,9 +1,10 @@
-import { Inbox } from 'lucide-react'
+import { Gauge, Inbox } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 
 const navItems = [
-  { to: '/tickets', label: 'คิวงาน', icon: Inbox }
-  // เมนูอื่นตาม Mockup (งานของฉัน, ทีม, สัญญา MA, SLA วันนี้) จะเพิ่มระหว่าง Workshop
+  { to: '/tickets', label: 'คิวงาน', icon: Inbox },
+  { to: '/sla', label: 'SLA วันนี้', icon: Gauge }
+  // เมนูอื่นตาม Mockup (งานของฉัน, ทีม, สัญญา MA) จะเพิ่มระหว่าง Workshop
 ]
 
 export const AppLayout = () => (
